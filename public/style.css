@@ -13,9 +13,22 @@ header {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 h1 { font-size: 1.5rem; font-weight: 600; color: #f8fafc; }
+
+.header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.badge-active { background: #16a34a22; color: #22c55e; border: 1px solid #22c55e44; }
+.badge-idle   { background: #47556922; color: #64748b; border: 1px solid #47556944; }
 
 #tablets-container {
   display: grid;

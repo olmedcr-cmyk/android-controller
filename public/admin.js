@@ -49,5 +49,21 @@ document.getElementById('sleep-all').addEventListener('click', () => {
   showToast('Apagando todas las pantallas...');
 });
 
+document.getElementById('wake-all').addEventListener('click', () => {
+  socket.emit('command-all', 'wake');
+  showToast('Encendiendo todas las pantallas...');
+});
+
+socket.on('experience-state', state => {
+  const badge = document.getElementById('experience-badge');
+  if (state === 'start') {
+    badge.textContent = 'Experiencia activa';
+    badge.className = 'badge badge-active';
+  } else {
+    badge.textContent = 'Sin experiencia';
+    badge.className = 'badge badge-idle';
+  }
+});
+
 socket.emit('list');
 socket.on('tablets', renderTablets);

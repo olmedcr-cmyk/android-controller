@@ -5,7 +5,9 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  cors: { origin: '*' }
+});
 
 const PORT = process.env.PORT || 3000;
 
@@ -38,6 +40,14 @@ io.on('connection', socket => {
   socket.on('command-all', action => {
     tablets.forEach(t => io.to(t.socketId).emit('command', action));
     console.log(`Comando "${action}" → todas las tablets`);
+  });
+
+  // app de experiencia avisa inicio/fin
+  socket.on('experience', state => {
+    const action = state === 'start' ? 'wake' : 'sleep';
+    tablets.forEach(t => io.to(t.socketId).emit('command', action));
+    io.emit('experience-state', state);
+    console.log(`Experiencia "${state}" → ${action} todas las tablets`);
   });
 
   socket.on('disconnect', () => {
