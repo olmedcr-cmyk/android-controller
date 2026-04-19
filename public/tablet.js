@@ -1,6 +1,6 @@
 const socket = io();
 let wakeLock = null;
-let tabletName = '';
+let tabletName = localStorage.getItem('tabletName') || '';
 
 async function requestWakeLock() {
   try {
@@ -25,15 +25,25 @@ async function releaseWakeLock() {
   document.querySelector('.dot').classList.add('off');
 }
 
-document.getElementById('register-btn').addEventListener('click', () => {
-  const name = document.getElementById('name-input').value.trim();
-  if (!name) return;
+function startSession(name) {
   tabletName = name;
+  localStorage.setItem('tabletName', name);
   socket.emit('register', name);
   document.getElementById('setup').style.display = 'none';
   document.getElementById('status').style.display = 'flex';
   document.getElementById('tablet-name-display').textContent = name;
   requestWakeLock();
+}
+
+// Si ya tiene nombre guardado, conecta directo
+if (tabletName) {
+  startSession(tabletName);
+}
+
+document.getElementById('register-btn').addEventListener('click', () => {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) return;
+  startSession(name);
 });
 
 socket.on('command', async action => {
@@ -50,7 +60,6 @@ socket.on('connect', () => {
   if (tabletName) socket.emit('register', tabletName);
 });
 
-// re-pedir wake lock si la página vuelve a ser visible
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && tabletName && !wakeLock) {
     requestWakeLock();
